@@ -1,0 +1,1403 @@
+{
+  "meta": {
+    "project_title": "Pure Dairy Foods — ERPNext v16 Implementation",
+    "company_name": "Frostline Ice Cream Private Limited",
+    "company_abbr": "FIC",
+    "company_gstin_dummy": "07AABCF1234A1ZG",
+    "location": "New Delhi, Delhi, India",
+    "currency": "INR",
+    "timezone": "Asia/Kolkata",
+    "fiscal_year": "2026-2027 (01 Apr 2026 – 31 Mar 2027)",
+    "chart_of_accounts": "Standard",
+    "erpnext_version": "16.64.0",
+    "frappe_version": "16.66.0",
+    "posting_date": "2026-12-17",
+    "error_log_count": 0
+  },
+  "kpis": {
+    "opening_stock_value": 11750.0,
+    "purchase_taxable": 450.0,
+    "purchase_gst": 81.0,
+    "purchase_total": 531.0,
+    "manufactured_qty": 10,
+    "manufactured_value": 3780.0,
+    "sales_qty": 4,
+    "sales_taxable": 3000.0,
+    "sales_gst": 540.0,
+    "sales_total": 3540.0,
+    "cogs": 1512.0,
+    "gross_profit": 1488.0,
+    "gross_margin_pct": 49.6,
+    "closing_stock_value": 10688.0,
+    "net_gst_payable": 459.0,
+    "trial_balance_total": 17333.0,
+    "sle_count": 30
+  },
+  "documents": {
+    "opening_stock": "MAT-RECO-2026-00001",
+    "purchase_invoice": "ACC-PINV-2026-00001",
+    "work_order": "MFG-WO-2026-00001",
+    "material_transfer": "MAT-STE-2026-00001",
+    "manufacture_entry": "MAT-STE-2026-00002",
+    "sales_invoice": "ACC-SINV-2026-00001",
+    "batches": [
+      {
+        "name": "MNG-001",
+        "item": "FG-MNG-4L",
+        "expiry_date": "2027-06-30",
+        "batch_qty": 6.0
+      },
+      {
+        "name": "PULP-001",
+        "item": "RM-MNG-PULP",
+        "expiry_date": "2027-06-30",
+        "batch_qty": 5.0
+      }
+    ]
+  },
+  "warehouses": [
+    {
+      "Warehouse Name": "Raw Material Store",
+      "What it is for": "Ingredients"
+    },
+    {
+      "Warehouse Name": "Packaging Store",
+      "What it is for": "Tubs and lids"
+    },
+    {
+      "Warehouse Name": "Production WIP",
+      "What it is for": "Stock sitting inside an open work order"
+    },
+    {
+      "Warehouse Name": "Finished Goods",
+      "What it is for": "Ice cream tubs ready to sell"
+    }
+  ],
+  "items": [
+    {
+      "Item Code": "RM-SMP",
+      "Item Name": "Skimmed milk powder",
+      "Item Group": "Raw Material",
+      "Stock UOM": "kg",
+      "Has Batch No": "No",
+      "Has Expiry Date": "No",
+      "HSN": "0402",
+      "GST Percent": "5",
+      "Valuation Rate": "300",
+      "Default Warehouse": "Raw Material Store - FIC"
+    },
+    {
+      "Item Code": "RM-SUGAR",
+      "Item Name": "Sugar",
+      "Item Group": "Raw Material",
+      "Stock UOM": "kg",
+      "Has Batch No": "No",
+      "Has Expiry Date": "No",
+      "HSN": "1701",
+      "GST Percent": "5",
+      "Valuation Rate": "45",
+      "Default Warehouse": "Raw Material Store - FIC"
+    },
+    {
+      "Item Code": "RM-BUTTER",
+      "Item Name": "White butter",
+      "Item Group": "Raw Material",
+      "Stock UOM": "kg",
+      "Has Batch No": "No",
+      "Has Expiry Date": "No",
+      "HSN": "0405",
+      "GST Percent": "5",
+      "Valuation Rate": "550",
+      "Default Warehouse": "Raw Material Store - FIC"
+    },
+    {
+      "Item Code": "RM-MNG-PULP",
+      "Item Name": "Mango pulp",
+      "Item Group": "Raw Material",
+      "Stock UOM": "kg",
+      "Has Batch No": "Yes",
+      "Has Expiry Date": "Yes",
+      "HSN": "2008",
+      "GST Percent": "12",
+      "Valuation Rate": "80",
+      "Default Warehouse": "Raw Material Store - FIC"
+    },
+    {
+      "Item Code": "RM-VAN-ESS",
+      "Item Name": "Vanilla essence",
+      "Item Group": "Raw Material",
+      "Stock UOM": "Litre",
+      "Has Batch No": "No",
+      "Has Expiry Date": "No",
+      "HSN": "3302",
+      "GST Percent": "18",
+      "Valuation Rate": "2000",
+      "Default Warehouse": "Raw Material Store - FIC"
+    },
+    {
+      "Item Code": "RM-COCOA",
+      "Item Name": "Cocoa powder",
+      "Item Group": "Raw Material",
+      "Stock UOM": "kg",
+      "Has Batch No": "No",
+      "Has Expiry Date": "No",
+      "HSN": "1805",
+      "GST Percent": "5",
+      "Valuation Rate": "400",
+      "Default Warehouse": "Raw Material Store - FIC"
+    },
+    {
+      "Item Code": "PM-TUB-4L",
+      "Item Name": "4 litre tub",
+      "Item Group": "Packaging",
+      "Stock UOM": "Nos",
+      "Has Batch No": "No",
+      "Has Expiry Date": "No",
+      "HSN": "3923",
+      "GST Percent": "18",
+      "Valuation Rate": "12",
+      "Default Warehouse": "Packaging Store - FIC"
+    },
+    {
+      "Item Code": "PM-LID",
+      "Item Name": "Lid",
+      "Item Group": "Packaging",
+      "Stock UOM": "Nos",
+      "Has Batch No": "No",
+      "Has Expiry Date": "No",
+      "HSN": "3923",
+      "GST Percent": "18",
+      "Valuation Rate": "3",
+      "Default Warehouse": "Packaging Store - FIC"
+    },
+    {
+      "Item Code": "FG-VAN-4L",
+      "Item Name": "Vanilla ice cream 4 litre",
+      "Item Group": "Finished Goods",
+      "Stock UOM": "Nos",
+      "Has Batch No": "Yes",
+      "Has Expiry Date": "Yes",
+      "HSN": "2105",
+      "GST Percent": "18",
+      "Valuation Rate": "",
+      "Default Warehouse": "Finished Goods - FIC"
+    },
+    {
+      "Item Code": "FG-MNG-4L",
+      "Item Name": "Mango ice cream 4 litre",
+      "Item Group": "Finished Goods",
+      "Stock UOM": "Nos",
+      "Has Batch No": "Yes",
+      "Has Expiry Date": "Yes",
+      "HSN": "2105",
+      "GST Percent": "18",
+      "Valuation Rate": "",
+      "Default Warehouse": "Finished Goods - FIC"
+    },
+    {
+      "Item Code": "FG-CHO-4L",
+      "Item Name": "Chocolate ice cream 4 litre",
+      "Item Group": "Finished Goods",
+      "Stock UOM": "Nos",
+      "Has Batch No": "Yes",
+      "Has Expiry Date": "Yes",
+      "HSN": "2105",
+      "GST Percent": "18",
+      "Valuation Rate": "",
+      "Default Warehouse": "Finished Goods - FIC"
+    }
+  ],
+  "opening_stock": [
+    {
+      "Item Code": "RM-SMP",
+      "Warehouse": "Raw Material Store - FIC",
+      "Qty": "10",
+      "Valuation Rate": "300",
+      "Batch No": "",
+      "Expiry Date": ""
+    },
+    {
+      "Item Code": "RM-SUGAR",
+      "Warehouse": "Raw Material Store - FIC",
+      "Qty": "10",
+      "Valuation Rate": "45",
+      "Batch No": "",
+      "Expiry Date": ""
+    },
+    {
+      "Item Code": "RM-BUTTER",
+      "Warehouse": "Raw Material Store - FIC",
+      "Qty": "8",
+      "Valuation Rate": "550",
+      "Batch No": "",
+      "Expiry Date": ""
+    },
+    {
+      "Item Code": "RM-MNG-PULP",
+      "Warehouse": "Raw Material Store - FIC",
+      "Qty": "10",
+      "Valuation Rate": "80",
+      "Batch No": "PULP-001",
+      "Expiry Date": "2027-06-30"
+    },
+    {
+      "Item Code": "RM-VAN-ESS",
+      "Warehouse": "Raw Material Store - FIC",
+      "Qty": "1",
+      "Valuation Rate": "2000",
+      "Batch No": "",
+      "Expiry Date": ""
+    },
+    {
+      "Item Code": "RM-COCOA",
+      "Warehouse": "Raw Material Store - FIC",
+      "Qty": "2",
+      "Valuation Rate": "400",
+      "Batch No": "",
+      "Expiry Date": ""
+    },
+    {
+      "Item Code": "PM-TUB-4L",
+      "Warehouse": "Packaging Store - FIC",
+      "Qty": "20",
+      "Valuation Rate": "12",
+      "Batch No": "",
+      "Expiry Date": ""
+    },
+    {
+      "Item Code": "PM-LID",
+      "Warehouse": "Packaging Store - FIC",
+      "Qty": "20",
+      "Valuation Rate": "3",
+      "Batch No": "",
+      "Expiry Date": ""
+    }
+  ],
+  "parties": [
+    {
+      "Party Type": "Supplier",
+      "Party Name": "PackRight Polymers",
+      "City": "New Delhi",
+      "State": "Delhi",
+      "GSTIN": "07AABCP5678B1ZG",
+      "Address": "Rajouri Garden, New Delhi",
+      "Price List": ""
+    },
+    {
+      "Party Type": "Customer",
+      "Party Name": "City Scoop Distributors",
+      "City": "New Delhi",
+      "State": "Delhi",
+      "GSTIN": "07AABCS4321C1ZX",
+      "Address": "Karol Bagh, New Delhi",
+      "Price List": "Distributor"
+    }
+  ],
+  "prices": [
+    {
+      "Item Code": "FG-VAN-4L",
+      "Price List": "Distributor",
+      "Selling Rate": "500"
+    },
+    {
+      "Item Code": "FG-MNG-4L",
+      "Price List": "Distributor",
+      "Selling Rate": "750"
+    },
+    {
+      "Item Code": "FG-CHO-4L",
+      "Price List": "Distributor",
+      "Selling Rate": "780"
+    }
+  ],
+  "boms": {
+    "FG-CHO-4L": {
+      "name": "BOM-FG-CHO-4L-001",
+      "item": "FG-CHO-4L",
+      "item_name": "Chocolate ice cream 4 litre",
+      "selling_rate": 780.0,
+      "raw_material_cost": 370.0,
+      "total_cost": 370.0,
+      "docstatus": 1,
+      "is_active": 1,
+      "is_default": 1,
+      "components": [
+        {
+          "component": "RM-SMP",
+          "component_name": "Skimmed milk powder",
+          "qty": 0.4,
+          "uom": "Kg",
+          "rate": 300.0,
+          "amount": 120.0,
+          "source_warehouse": "Raw Material Store - FIC",
+          "closing_qty": 6.0
+        },
+        {
+          "component": "RM-SUGAR",
+          "component_name": "Sugar",
+          "qty": 0.6,
+          "uom": "Kg",
+          "rate": 45.0,
+          "amount": 27.0,
+          "source_warehouse": "Raw Material Store - FIC",
+          "closing_qty": 4.0
+        },
+        {
+          "component": "RM-BUTTER",
+          "component_name": "White butter",
+          "qty": 0.32,
+          "uom": "Kg",
+          "rate": 550.0,
+          "amount": 176.0,
+          "source_warehouse": "Raw Material Store - FIC",
+          "closing_qty": 4.8
+        },
+        {
+          "component": "RM-COCOA",
+          "component_name": "Cocoa powder",
+          "qty": 0.08,
+          "uom": "Kg",
+          "rate": 400.0,
+          "amount": 32.0,
+          "source_warehouse": "Raw Material Store - FIC",
+          "closing_qty": 2.0
+        },
+        {
+          "component": "PM-TUB-4L",
+          "component_name": "4 litre tub",
+          "qty": 1.0,
+          "uom": "Nos",
+          "rate": 12.0,
+          "amount": 12.0,
+          "source_warehouse": "Packaging Store - FIC",
+          "closing_qty": 40.0
+        },
+        {
+          "component": "PM-LID",
+          "component_name": "Lid",
+          "qty": 1.0,
+          "uom": "Nos",
+          "rate": 3.0,
+          "amount": 3.0,
+          "source_warehouse": "Packaging Store - FIC",
+          "closing_qty": 40.0
+        }
+      ]
+    },
+    "FG-MNG-4L": {
+      "name": "BOM-FG-MNG-4L-001",
+      "item": "FG-MNG-4L",
+      "item_name": "Mango ice cream 4 litre",
+      "selling_rate": 750.0,
+      "raw_material_cost": 378.0,
+      "total_cost": 378.0,
+      "docstatus": 1,
+      "is_active": 1,
+      "is_default": 1,
+      "components": [
+        {
+          "component": "RM-SMP",
+          "component_name": "Skimmed milk powder",
+          "qty": 0.4,
+          "uom": "Kg",
+          "rate": 300.0,
+          "amount": 120.0,
+          "source_warehouse": "Raw Material Store - FIC",
+          "closing_qty": 6.0
+        },
+        {
+          "component": "RM-SUGAR",
+          "component_name": "Sugar",
+          "qty": 0.6,
+          "uom": "Kg",
+          "rate": 45.0,
+          "amount": 27.0,
+          "source_warehouse": "Raw Material Store - FIC",
+          "closing_qty": 4.0
+        },
+        {
+          "component": "RM-BUTTER",
+          "component_name": "White butter",
+          "qty": 0.32,
+          "uom": "Kg",
+          "rate": 550.0,
+          "amount": 176.0,
+          "source_warehouse": "Raw Material Store - FIC",
+          "closing_qty": 4.8
+        },
+        {
+          "component": "RM-MNG-PULP",
+          "component_name": "Mango pulp",
+          "qty": 0.5,
+          "uom": "Kg",
+          "rate": 80.0,
+          "amount": 40.0,
+          "source_warehouse": "Raw Material Store - FIC",
+          "closing_qty": 5.0
+        },
+        {
+          "component": "PM-TUB-4L",
+          "component_name": "4 litre tub",
+          "qty": 1.0,
+          "uom": "Nos",
+          "rate": 12.0,
+          "amount": 12.0,
+          "source_warehouse": "Packaging Store - FIC",
+          "closing_qty": 40.0
+        },
+        {
+          "component": "PM-LID",
+          "component_name": "Lid",
+          "qty": 1.0,
+          "uom": "Nos",
+          "rate": 3.0,
+          "amount": 3.0,
+          "source_warehouse": "Packaging Store - FIC",
+          "closing_qty": 40.0
+        }
+      ]
+    },
+    "FG-VAN-4L": {
+      "name": "BOM-FG-VAN-4L-001",
+      "item": "FG-VAN-4L",
+      "item_name": "Vanilla ice cream 4 litre",
+      "selling_rate": 500.0,
+      "raw_material_cost": 358.0,
+      "total_cost": 358.0,
+      "docstatus": 1,
+      "is_active": 1,
+      "is_default": 1,
+      "components": [
+        {
+          "component": "RM-SMP",
+          "component_name": "Skimmed milk powder",
+          "qty": 0.4,
+          "uom": "Kg",
+          "rate": 300.0,
+          "amount": 120.0,
+          "source_warehouse": "Raw Material Store - FIC",
+          "closing_qty": 6.0
+        },
+        {
+          "component": "RM-SUGAR",
+          "component_name": "Sugar",
+          "qty": 0.6,
+          "uom": "Kg",
+          "rate": 45.0,
+          "amount": 27.0,
+          "source_warehouse": "Raw Material Store - FIC",
+          "closing_qty": 4.0
+        },
+        {
+          "component": "RM-BUTTER",
+          "component_name": "White butter",
+          "qty": 0.32,
+          "uom": "Kg",
+          "rate": 550.0,
+          "amount": 176.0,
+          "source_warehouse": "Raw Material Store - FIC",
+          "closing_qty": 4.8
+        },
+        {
+          "component": "RM-VAN-ESS",
+          "component_name": "Vanilla essence",
+          "qty": 0.01,
+          "uom": "Litre",
+          "rate": 2000.0,
+          "amount": 20.0,
+          "source_warehouse": "Raw Material Store - FIC",
+          "closing_qty": 1.0
+        },
+        {
+          "component": "PM-TUB-4L",
+          "component_name": "4 litre tub",
+          "qty": 1.0,
+          "uom": "Nos",
+          "rate": 12.0,
+          "amount": 12.0,
+          "source_warehouse": "Packaging Store - FIC",
+          "closing_qty": 40.0
+        },
+        {
+          "component": "PM-LID",
+          "component_name": "Lid",
+          "qty": 1.0,
+          "uom": "Nos",
+          "rate": 3.0,
+          "amount": 3.0,
+          "source_warehouse": "Packaging Store - FIC",
+          "closing_qty": 40.0
+        }
+      ]
+    }
+  },
+  "stock_balance": [
+    {
+      "item_code": "RM-SMP",
+      "item_name": "Skimmed milk powder",
+      "item_group": "Raw Material",
+      "warehouse": "Raw Material Store - FIC",
+      "stock_uom": "Kg",
+      "opening_qty": 10.0,
+      "opening_val": 3000.0,
+      "in_qty": 0.0,
+      "in_val": 0.0,
+      "out_qty": 4.0,
+      "out_val": 1200.0,
+      "bal_qty": 6.0,
+      "val_rate": 300.0,
+      "bal_val": 1800.0
+    },
+    {
+      "item_code": "RM-SUGAR",
+      "item_name": "Sugar",
+      "item_group": "Raw Material",
+      "warehouse": "Raw Material Store - FIC",
+      "stock_uom": "Kg",
+      "opening_qty": 10.0,
+      "opening_val": 450.0,
+      "in_qty": 0.0,
+      "in_val": 0.0,
+      "out_qty": 6.0,
+      "out_val": 270.0,
+      "bal_qty": 4.0,
+      "val_rate": 45.0,
+      "bal_val": 180.0
+    },
+    {
+      "item_code": "RM-BUTTER",
+      "item_name": "White butter",
+      "item_group": "Raw Material",
+      "warehouse": "Raw Material Store - FIC",
+      "stock_uom": "Kg",
+      "opening_qty": 8.0,
+      "opening_val": 4400.0,
+      "in_qty": 0.0,
+      "in_val": 0.0,
+      "out_qty": 3.2,
+      "out_val": 1760.0,
+      "bal_qty": 4.8,
+      "val_rate": 550.0,
+      "bal_val": 2640.0
+    },
+    {
+      "item_code": "RM-MNG-PULP",
+      "item_name": "Mango pulp",
+      "item_group": "Raw Material",
+      "warehouse": "Raw Material Store - FIC",
+      "stock_uom": "Kg",
+      "opening_qty": 10.0,
+      "opening_val": 800.0,
+      "in_qty": 0.0,
+      "in_val": 0.0,
+      "out_qty": 5.0,
+      "out_val": 400.0,
+      "bal_qty": 5.0,
+      "val_rate": 80.0,
+      "bal_val": 400.0
+    },
+    {
+      "item_code": "RM-VAN-ESS",
+      "item_name": "Vanilla essence",
+      "item_group": "Raw Material",
+      "warehouse": "Raw Material Store - FIC",
+      "stock_uom": "Litre",
+      "opening_qty": 1.0,
+      "opening_val": 2000.0,
+      "in_qty": 0.0,
+      "in_val": 0.0,
+      "out_qty": 0.0,
+      "out_val": 0.0,
+      "bal_qty": 1.0,
+      "val_rate": 2000.0,
+      "bal_val": 2000.0
+    },
+    {
+      "item_code": "RM-COCOA",
+      "item_name": "Cocoa powder",
+      "item_group": "Raw Material",
+      "warehouse": "Raw Material Store - FIC",
+      "stock_uom": "Kg",
+      "opening_qty": 2.0,
+      "opening_val": 800.0,
+      "in_qty": 0.0,
+      "in_val": 0.0,
+      "out_qty": 0.0,
+      "out_val": 0.0,
+      "bal_qty": 2.0,
+      "val_rate": 400.0,
+      "bal_val": 800.0
+    },
+    {
+      "item_code": "PM-TUB-4L",
+      "item_name": "4 litre tub",
+      "item_group": "Packaging",
+      "warehouse": "Packaging Store - FIC",
+      "stock_uom": "Nos",
+      "opening_qty": 20.0,
+      "opening_val": 240.0,
+      "in_qty": 30.0,
+      "in_val": 360.0,
+      "out_qty": 10.0,
+      "out_val": 120.0,
+      "bal_qty": 40.0,
+      "val_rate": 12.0,
+      "bal_val": 480.0
+    },
+    {
+      "item_code": "PM-LID",
+      "item_name": "Lid",
+      "item_group": "Packaging",
+      "warehouse": "Packaging Store - FIC",
+      "stock_uom": "Nos",
+      "opening_qty": 20.0,
+      "opening_val": 60.0,
+      "in_qty": 30.0,
+      "in_val": 90.0,
+      "out_qty": 10.0,
+      "out_val": 30.0,
+      "bal_qty": 40.0,
+      "val_rate": 3.0,
+      "bal_val": 120.0
+    },
+    {
+      "item_code": "FG-MNG-4L",
+      "item_name": "Mango ice cream 4 litre",
+      "item_group": "Finished Goods",
+      "warehouse": "Finished Goods - FIC",
+      "stock_uom": "Nos",
+      "opening_qty": 0.0,
+      "opening_val": 0.0,
+      "in_qty": 10.0,
+      "in_val": 3780.0,
+      "out_qty": 4.0,
+      "out_val": 1512.0,
+      "bal_qty": 6.0,
+      "val_rate": 378.0,
+      "bal_val": 2268.0
+    }
+  ],
+  "stock_ledger_entries": [
+    {
+      "idx": 1,
+      "date": "2026-12-17 09:00:00",
+      "item_code": "RM-SMP",
+      "item_name": "Skimmed milk powder",
+      "warehouse": "Raw Material Store - FIC",
+      "stock_uom": "Kg",
+      "in_qty": 10.0,
+      "out_qty": 0.0,
+      "qty_after_transaction": 10.0,
+      "valuation_rate": 300.0,
+      "stock_value_difference": 3000.0,
+      "stock_value": 3000.0,
+      "voucher_type": "Stock Reconciliation",
+      "voucher_no": "MAT-RECO-2026-00001",
+      "serial_and_batch_bundle": null
+    },
+    {
+      "idx": 2,
+      "date": "2026-12-17 09:00:00",
+      "item_code": "RM-SUGAR",
+      "item_name": "Sugar",
+      "warehouse": "Raw Material Store - FIC",
+      "stock_uom": "Kg",
+      "in_qty": 10.0,
+      "out_qty": 0.0,
+      "qty_after_transaction": 10.0,
+      "valuation_rate": 45.0,
+      "stock_value_difference": 450.0,
+      "stock_value": 450.0,
+      "voucher_type": "Stock Reconciliation",
+      "voucher_no": "MAT-RECO-2026-00001",
+      "serial_and_batch_bundle": null
+    },
+    {
+      "idx": 3,
+      "date": "2026-12-17 09:00:00",
+      "item_code": "RM-BUTTER",
+      "item_name": "White butter",
+      "warehouse": "Raw Material Store - FIC",
+      "stock_uom": "Kg",
+      "in_qty": 8.0,
+      "out_qty": 0.0,
+      "qty_after_transaction": 8.0,
+      "valuation_rate": 550.0,
+      "stock_value_difference": 4400.0,
+      "stock_value": 4400.0,
+      "voucher_type": "Stock Reconciliation",
+      "voucher_no": "MAT-RECO-2026-00001",
+      "serial_and_batch_bundle": null
+    },
+    {
+      "idx": 4,
+      "date": "2026-12-17 09:00:00",
+      "item_code": "RM-MNG-PULP",
+      "item_name": "Mango pulp",
+      "warehouse": "Raw Material Store - FIC",
+      "stock_uom": "Kg",
+      "in_qty": 10.0,
+      "out_qty": 0.0,
+      "qty_after_transaction": 10.0,
+      "valuation_rate": 80.0,
+      "stock_value_difference": 800.0,
+      "stock_value": 800.0,
+      "voucher_type": "Stock Reconciliation",
+      "voucher_no": "MAT-RECO-2026-00001",
+      "serial_and_batch_bundle": "e04931803fda7acb66be"
+    },
+    {
+      "idx": 5,
+      "date": "2026-12-17 09:00:00",
+      "item_code": "RM-VAN-ESS",
+      "item_name": "Vanilla essence",
+      "warehouse": "Raw Material Store - FIC",
+      "stock_uom": "Litre",
+      "in_qty": 1.0,
+      "out_qty": 0.0,
+      "qty_after_transaction": 1.0,
+      "valuation_rate": 2000.0,
+      "stock_value_difference": 2000.0,
+      "stock_value": 2000.0,
+      "voucher_type": "Stock Reconciliation",
+      "voucher_no": "MAT-RECO-2026-00001",
+      "serial_and_batch_bundle": null
+    },
+    {
+      "idx": 6,
+      "date": "2026-12-17 09:00:00",
+      "item_code": "RM-COCOA",
+      "item_name": "Cocoa powder",
+      "warehouse": "Raw Material Store - FIC",
+      "stock_uom": "Kg",
+      "in_qty": 2.0,
+      "out_qty": 0.0,
+      "qty_after_transaction": 2.0,
+      "valuation_rate": 400.0,
+      "stock_value_difference": 800.0,
+      "stock_value": 800.0,
+      "voucher_type": "Stock Reconciliation",
+      "voucher_no": "MAT-RECO-2026-00001",
+      "serial_and_batch_bundle": null
+    },
+    {
+      "idx": 7,
+      "date": "2026-12-17 09:00:00",
+      "item_code": "PM-TUB-4L",
+      "item_name": "4 litre tub",
+      "warehouse": "Packaging Store - FIC",
+      "stock_uom": "Nos",
+      "in_qty": 20.0,
+      "out_qty": 0.0,
+      "qty_after_transaction": 20.0,
+      "valuation_rate": 12.0,
+      "stock_value_difference": 240.0,
+      "stock_value": 240.0,
+      "voucher_type": "Stock Reconciliation",
+      "voucher_no": "MAT-RECO-2026-00001",
+      "serial_and_batch_bundle": null
+    },
+    {
+      "idx": 8,
+      "date": "2026-12-17 09:00:00",
+      "item_code": "PM-LID",
+      "item_name": "Lid",
+      "warehouse": "Packaging Store - FIC",
+      "stock_uom": "Nos",
+      "in_qty": 20.0,
+      "out_qty": 0.0,
+      "qty_after_transaction": 20.0,
+      "valuation_rate": 3.0,
+      "stock_value_difference": 60.0,
+      "stock_value": 60.0,
+      "voucher_type": "Stock Reconciliation",
+      "voucher_no": "MAT-RECO-2026-00001",
+      "serial_and_batch_bundle": null
+    },
+    {
+      "idx": 9,
+      "date": "2026-12-17 10:00:00",
+      "item_code": "PM-TUB-4L",
+      "item_name": "4 litre tub",
+      "warehouse": "Packaging Store - FIC",
+      "stock_uom": "Nos",
+      "in_qty": 30.0,
+      "out_qty": 0.0,
+      "qty_after_transaction": 50.0,
+      "valuation_rate": 12.0,
+      "stock_value_difference": 360.0,
+      "stock_value": 600.0,
+      "voucher_type": "Purchase Invoice",
+      "voucher_no": "ACC-PINV-2026-00001",
+      "serial_and_batch_bundle": null
+    },
+    {
+      "idx": 10,
+      "date": "2026-12-17 10:00:00",
+      "item_code": "PM-LID",
+      "item_name": "Lid",
+      "warehouse": "Packaging Store - FIC",
+      "stock_uom": "Nos",
+      "in_qty": 30.0,
+      "out_qty": 0.0,
+      "qty_after_transaction": 50.0,
+      "valuation_rate": 3.0,
+      "stock_value_difference": 90.0,
+      "stock_value": 150.0,
+      "voucher_type": "Purchase Invoice",
+      "voucher_no": "ACC-PINV-2026-00001",
+      "serial_and_batch_bundle": null
+    },
+    {
+      "idx": 11,
+      "date": "2026-12-17 11:00:00",
+      "item_code": "RM-SMP",
+      "item_name": "Skimmed milk powder",
+      "warehouse": "Raw Material Store - FIC",
+      "stock_uom": "Kg",
+      "in_qty": 0.0,
+      "out_qty": -4.0,
+      "qty_after_transaction": 6.0,
+      "valuation_rate": 300.0,
+      "stock_value_difference": -1200.0,
+      "stock_value": 1800.0,
+      "voucher_type": "Stock Entry",
+      "voucher_no": "MAT-STE-2026-00001",
+      "serial_and_batch_bundle": null
+    },
+    {
+      "idx": 12,
+      "date": "2026-12-17 11:00:00",
+      "item_code": "RM-SUGAR",
+      "item_name": "Sugar",
+      "warehouse": "Raw Material Store - FIC",
+      "stock_uom": "Kg",
+      "in_qty": 0.0,
+      "out_qty": -6.0,
+      "qty_after_transaction": 4.0,
+      "valuation_rate": 45.0,
+      "stock_value_difference": -270.0,
+      "stock_value": 180.0,
+      "voucher_type": "Stock Entry",
+      "voucher_no": "MAT-STE-2026-00001",
+      "serial_and_batch_bundle": null
+    },
+    {
+      "idx": 13,
+      "date": "2026-12-17 11:00:00",
+      "item_code": "RM-BUTTER",
+      "item_name": "White butter",
+      "warehouse": "Raw Material Store - FIC",
+      "stock_uom": "Kg",
+      "in_qty": 0.0,
+      "out_qty": -3.2,
+      "qty_after_transaction": 4.8,
+      "valuation_rate": 550.0,
+      "stock_value_difference": -1760.0,
+      "stock_value": 2640.0,
+      "voucher_type": "Stock Entry",
+      "voucher_no": "MAT-STE-2026-00001",
+      "serial_and_batch_bundle": null
+    },
+    {
+      "idx": 14,
+      "date": "2026-12-17 11:00:00",
+      "item_code": "RM-MNG-PULP",
+      "item_name": "Mango pulp",
+      "warehouse": "Raw Material Store - FIC",
+      "stock_uom": "Kg",
+      "in_qty": 0.0,
+      "out_qty": -5.0,
+      "qty_after_transaction": 5.0,
+      "valuation_rate": 80.0,
+      "stock_value_difference": -400.0,
+      "stock_value": 400.0,
+      "voucher_type": "Stock Entry",
+      "voucher_no": "MAT-STE-2026-00001",
+      "serial_and_batch_bundle": "1315d6461d842431cfc4"
+    },
+    {
+      "idx": 15,
+      "date": "2026-12-17 11:00:00",
+      "item_code": "PM-TUB-4L",
+      "item_name": "4 litre tub",
+      "warehouse": "Packaging Store - FIC",
+      "stock_uom": "Nos",
+      "in_qty": 0.0,
+      "out_qty": -10.0,
+      "qty_after_transaction": 40.0,
+      "valuation_rate": 12.0,
+      "stock_value_difference": -120.0,
+      "stock_value": 480.0,
+      "voucher_type": "Stock Entry",
+      "voucher_no": "MAT-STE-2026-00001",
+      "serial_and_batch_bundle": null
+    },
+    {
+      "idx": 16,
+      "date": "2026-12-17 11:00:00",
+      "item_code": "PM-LID",
+      "item_name": "Lid",
+      "warehouse": "Packaging Store - FIC",
+      "stock_uom": "Nos",
+      "in_qty": 0.0,
+      "out_qty": -10.0,
+      "qty_after_transaction": 40.0,
+      "valuation_rate": 3.0,
+      "stock_value_difference": -30.0,
+      "stock_value": 120.0,
+      "voucher_type": "Stock Entry",
+      "voucher_no": "MAT-STE-2026-00001",
+      "serial_and_batch_bundle": null
+    },
+    {
+      "idx": 17,
+      "date": "2026-12-17 11:00:00",
+      "item_code": "RM-SMP",
+      "item_name": "Skimmed milk powder",
+      "warehouse": "Production WIP - FIC",
+      "stock_uom": "Kg",
+      "in_qty": 4.0,
+      "out_qty": 0.0,
+      "qty_after_transaction": 4.0,
+      "valuation_rate": 300.0,
+      "stock_value_difference": 1200.0,
+      "stock_value": 1200.0,
+      "voucher_type": "Stock Entry",
+      "voucher_no": "MAT-STE-2026-00001",
+      "serial_and_batch_bundle": null
+    },
+    {
+      "idx": 18,
+      "date": "2026-12-17 11:00:00",
+      "item_code": "RM-SUGAR",
+      "item_name": "Sugar",
+      "warehouse": "Production WIP - FIC",
+      "stock_uom": "Kg",
+      "in_qty": 6.0,
+      "out_qty": 0.0,
+      "qty_after_transaction": 6.0,
+      "valuation_rate": 45.0,
+      "stock_value_difference": 270.0,
+      "stock_value": 270.0,
+      "voucher_type": "Stock Entry",
+      "voucher_no": "MAT-STE-2026-00001",
+      "serial_and_batch_bundle": null
+    },
+    {
+      "idx": 19,
+      "date": "2026-12-17 11:00:00",
+      "item_code": "RM-BUTTER",
+      "item_name": "White butter",
+      "warehouse": "Production WIP - FIC",
+      "stock_uom": "Kg",
+      "in_qty": 3.2,
+      "out_qty": 0.0,
+      "qty_after_transaction": 3.2,
+      "valuation_rate": 550.0,
+      "stock_value_difference": 1760.0,
+      "stock_value": 1760.0,
+      "voucher_type": "Stock Entry",
+      "voucher_no": "MAT-STE-2026-00001",
+      "serial_and_batch_bundle": null
+    },
+    {
+      "idx": 20,
+      "date": "2026-12-17 11:00:00",
+      "item_code": "RM-MNG-PULP",
+      "item_name": "Mango pulp",
+      "warehouse": "Production WIP - FIC",
+      "stock_uom": "Kg",
+      "in_qty": 5.0,
+      "out_qty": 0.0,
+      "qty_after_transaction": 5.0,
+      "valuation_rate": 80.0,
+      "stock_value_difference": 400.0,
+      "stock_value": 400.0,
+      "voucher_type": "Stock Entry",
+      "voucher_no": "MAT-STE-2026-00001",
+      "serial_and_batch_bundle": "6d4830a48422b45f7d01"
+    },
+    {
+      "idx": 21,
+      "date": "2026-12-17 11:00:00",
+      "item_code": "PM-TUB-4L",
+      "item_name": "4 litre tub",
+      "warehouse": "Production WIP - FIC",
+      "stock_uom": "Nos",
+      "in_qty": 10.0,
+      "out_qty": 0.0,
+      "qty_after_transaction": 10.0,
+      "valuation_rate": 12.0,
+      "stock_value_difference": 120.0,
+      "stock_value": 120.0,
+      "voucher_type": "Stock Entry",
+      "voucher_no": "MAT-STE-2026-00001",
+      "serial_and_batch_bundle": null
+    },
+    {
+      "idx": 22,
+      "date": "2026-12-17 11:00:00",
+      "item_code": "PM-LID",
+      "item_name": "Lid",
+      "warehouse": "Production WIP - FIC",
+      "stock_uom": "Nos",
+      "in_qty": 10.0,
+      "out_qty": 0.0,
+      "qty_after_transaction": 10.0,
+      "valuation_rate": 3.0,
+      "stock_value_difference": 30.0,
+      "stock_value": 30.0,
+      "voucher_type": "Stock Entry",
+      "voucher_no": "MAT-STE-2026-00001",
+      "serial_and_batch_bundle": null
+    },
+    {
+      "idx": 23,
+      "date": "2026-12-17 11:30:00",
+      "item_code": "RM-SMP",
+      "item_name": "Skimmed milk powder",
+      "warehouse": "Production WIP - FIC",
+      "stock_uom": "Kg",
+      "in_qty": 0.0,
+      "out_qty": -4.0,
+      "qty_after_transaction": 0.0,
+      "valuation_rate": 300.0,
+      "stock_value_difference": -1200.0,
+      "stock_value": 0.0,
+      "voucher_type": "Stock Entry",
+      "voucher_no": "MAT-STE-2026-00002",
+      "serial_and_batch_bundle": null
+    },
+    {
+      "idx": 24,
+      "date": "2026-12-17 11:30:00",
+      "item_code": "RM-SUGAR",
+      "item_name": "Sugar",
+      "warehouse": "Production WIP - FIC",
+      "stock_uom": "Kg",
+      "in_qty": 0.0,
+      "out_qty": -6.0,
+      "qty_after_transaction": 0.0,
+      "valuation_rate": 45.0,
+      "stock_value_difference": -270.0,
+      "stock_value": 0.0,
+      "voucher_type": "Stock Entry",
+      "voucher_no": "MAT-STE-2026-00002",
+      "serial_and_batch_bundle": null
+    },
+    {
+      "idx": 25,
+      "date": "2026-12-17 11:30:00",
+      "item_code": "RM-BUTTER",
+      "item_name": "White butter",
+      "warehouse": "Production WIP - FIC",
+      "stock_uom": "Kg",
+      "in_qty": 0.0,
+      "out_qty": -3.2,
+      "qty_after_transaction": 0.0,
+      "valuation_rate": 550.0,
+      "stock_value_difference": -1760.0,
+      "stock_value": 0.0,
+      "voucher_type": "Stock Entry",
+      "voucher_no": "MAT-STE-2026-00002",
+      "serial_and_batch_bundle": null
+    },
+    {
+      "idx": 26,
+      "date": "2026-12-17 11:30:00",
+      "item_code": "RM-MNG-PULP",
+      "item_name": "Mango pulp",
+      "warehouse": "Production WIP - FIC",
+      "stock_uom": "Kg",
+      "in_qty": 0.0,
+      "out_qty": -5.0,
+      "qty_after_transaction": 0.0,
+      "valuation_rate": 80.0,
+      "stock_value_difference": -400.0,
+      "stock_value": 0.0,
+      "voucher_type": "Stock Entry",
+      "voucher_no": "MAT-STE-2026-00002",
+      "serial_and_batch_bundle": "b14fce374f7ecc9fb1ac"
+    },
+    {
+      "idx": 27,
+      "date": "2026-12-17 11:30:00",
+      "item_code": "PM-TUB-4L",
+      "item_name": "4 litre tub",
+      "warehouse": "Production WIP - FIC",
+      "stock_uom": "Nos",
+      "in_qty": 0.0,
+      "out_qty": -10.0,
+      "qty_after_transaction": 0.0,
+      "valuation_rate": 12.0,
+      "stock_value_difference": -120.0,
+      "stock_value": 0.0,
+      "voucher_type": "Stock Entry",
+      "voucher_no": "MAT-STE-2026-00002",
+      "serial_and_batch_bundle": null
+    },
+    {
+      "idx": 28,
+      "date": "2026-12-17 11:30:00",
+      "item_code": "PM-LID",
+      "item_name": "Lid",
+      "warehouse": "Production WIP - FIC",
+      "stock_uom": "Nos",
+      "in_qty": 0.0,
+      "out_qty": -10.0,
+      "qty_after_transaction": 0.0,
+      "valuation_rate": 3.0,
+      "stock_value_difference": -30.0,
+      "stock_value": 0.0,
+      "voucher_type": "Stock Entry",
+      "voucher_no": "MAT-STE-2026-00002",
+      "serial_and_batch_bundle": null
+    },
+    {
+      "idx": 29,
+      "date": "2026-12-17 11:30:00",
+      "item_code": "FG-MNG-4L",
+      "item_name": "Mango ice cream 4 litre",
+      "warehouse": "Finished Goods - FIC",
+      "stock_uom": "Nos",
+      "in_qty": 10.0,
+      "out_qty": 0.0,
+      "qty_after_transaction": 10.0,
+      "valuation_rate": 378.0,
+      "stock_value_difference": 3780.0,
+      "stock_value": 3780.0,
+      "voucher_type": "Stock Entry",
+      "voucher_no": "MAT-STE-2026-00002",
+      "serial_and_batch_bundle": "8fb29936aa9267133195"
+    },
+    {
+      "idx": 30,
+      "date": "2026-12-17 12:00:00",
+      "item_code": "FG-MNG-4L",
+      "item_name": "Mango ice cream 4 litre",
+      "warehouse": "Finished Goods - FIC",
+      "stock_uom": "Nos",
+      "in_qty": 0.0,
+      "out_qty": -4.0,
+      "qty_after_transaction": 6.0,
+      "valuation_rate": 378.0,
+      "stock_value_difference": -1512.0,
+      "stock_value": 2268.0,
+      "voucher_type": "Sales Invoice",
+      "voucher_no": "ACC-SINV-2026-00001",
+      "serial_and_batch_bundle": "c192f1d7cb468eee7c9c"
+    }
+  ],
+  "batch_bundles": [
+    {
+      "name": "e04931803fda7acb66be",
+      "voucher_type": "Stock Reconciliation",
+      "voucher_no": "MAT-RECO-2026-00001",
+      "item_code": "RM-MNG-PULP",
+      "warehouse": "Raw Material Store - FIC",
+      "type_of_transaction": "Inward",
+      "batch_no": "PULP-001",
+      "qty": 10.0
+    },
+    {
+      "name": "1315d6461d842431cfc4",
+      "voucher_type": "Stock Entry",
+      "voucher_no": "MAT-STE-2026-00001",
+      "item_code": "RM-MNG-PULP",
+      "warehouse": "Raw Material Store - FIC",
+      "type_of_transaction": "Outward",
+      "batch_no": "PULP-001",
+      "qty": -5.0
+    },
+    {
+      "name": "6d4830a48422b45f7d01",
+      "voucher_type": "Stock Entry",
+      "voucher_no": "MAT-STE-2026-00001",
+      "item_code": "RM-MNG-PULP",
+      "warehouse": "Production WIP - FIC",
+      "type_of_transaction": "Inward",
+      "batch_no": "PULP-001",
+      "qty": 5.0
+    },
+    {
+      "name": "b14fce374f7ecc9fb1ac",
+      "voucher_type": "Stock Entry",
+      "voucher_no": "MAT-STE-2026-00002",
+      "item_code": "RM-MNG-PULP",
+      "warehouse": "Production WIP - FIC",
+      "type_of_transaction": "Outward",
+      "batch_no": "PULP-001",
+      "qty": -5.0
+    },
+    {
+      "name": "8fb29936aa9267133195",
+      "voucher_type": "Stock Entry",
+      "voucher_no": "MAT-STE-2026-00002",
+      "item_code": "FG-MNG-4L",
+      "warehouse": "Finished Goods - FIC",
+      "type_of_transaction": "Inward",
+      "batch_no": "MNG-001",
+      "qty": 10.0
+    },
+    {
+      "name": "c192f1d7cb468eee7c9c",
+      "voucher_type": "Sales Invoice",
+      "voucher_no": "ACC-SINV-2026-00001",
+      "item_code": "FG-MNG-4L",
+      "warehouse": "Finished Goods - FIC",
+      "type_of_transaction": "Outward",
+      "batch_no": "MNG-001",
+      "qty": -4.0
+    }
+  ],
+  "gl_summary": [
+    {
+      "account": "Cost of Goods Sold - FIC",
+      "total_debit": 1512.0,
+      "total_credit": 0.0,
+      "net_balance": 1512.0
+    },
+    {
+      "account": "Creditors - FIC",
+      "total_debit": 0.0,
+      "total_credit": 531.0,
+      "net_balance": -531.0
+    },
+    {
+      "account": "Debtors - FIC",
+      "total_debit": 3540.0,
+      "total_credit": 0.0,
+      "net_balance": 3540.0
+    },
+    {
+      "account": "Input Tax CGST - FIC",
+      "total_debit": 40.5,
+      "total_credit": 0.0,
+      "net_balance": 40.5
+    },
+    {
+      "account": "Input Tax SGST - FIC",
+      "total_debit": 40.5,
+      "total_credit": 0.0,
+      "net_balance": 40.5
+    },
+    {
+      "account": "Output Tax CGST - FIC",
+      "total_debit": 0.0,
+      "total_credit": 270.0,
+      "net_balance": -270.0
+    },
+    {
+      "account": "Output Tax SGST - FIC",
+      "total_debit": 0.0,
+      "total_credit": 270.0,
+      "net_balance": -270.0
+    },
+    {
+      "account": "Sales - FIC",
+      "total_debit": 0.0,
+      "total_credit": 3000.0,
+      "net_balance": -3000.0
+    },
+    {
+      "account": "Stock In Hand - FIC",
+      "total_debit": 12200.0,
+      "total_credit": 1512.0,
+      "net_balance": 10688.0
+    },
+    {
+      "account": "Temporary Opening - FIC",
+      "total_debit": 0.0,
+      "total_credit": 11750.0,
+      "net_balance": -11750.0
+    }
+  ],
+  "notes": [
+    "Batch and expiry tracking enabled on exact 4 items (RM-MNG-PULP, FG-VAN-4L, FG-MNG-4L, FG-CHO-4L), resolving the assignment PDF's 'five' vs 4 listed typo against items.csv.",
+    "HSN leading zeros restored as text in ERPNext Customs Tariff Number: 0402 (Skimmed milk powder) and 0405 (White butter).",
+    "Vanilla ERPNext v16 uses Standard Chart of Accounts without india_compliance pre-installed; Input/Output CGST and SGST ledger accounts were added explicitly under Duties and Taxes - FIC.",
+    "All GSTINs shown are dummy exercise values provided by the assignment (07AABCF1234A1ZG, 07AABCP5678B1ZG, 07AABCS4321C1ZX); e-invoicing and e-way bills remain disabled.",
+    "Opening Stock, Purchase Invoice, Material Transfer, Manufacture, and Sales Invoice all share posting date 17 December 2026."
+  ],
+  "evidence": [
+    {
+      "file": "./evidence/01_about_version.png",
+      "title": "ERPNext & Frappe Version",
+      "badge": "About Modal",
+      "caption": "Verified ERPNext v16.64.0 and Frappe v16.66.0 running locally via frappe_docker."
+    },
+    {
+      "file": "./evidence/02_warehouses.png",
+      "title": "Warehouse Hierarchy",
+      "badge": "8 Enabled Warehouses",
+      "caption": "4 operational leaf stores (Raw Material Store, Packaging Store, Production WIP, Finished Goods) under All Warehouses - FIC."
+    },
+    {
+      "file": "./evidence/03_items_list.png",
+      "title": "Item Master",
+      "badge": "11 of 11 Items",
+      "caption": "6 raw materials, 2 packaging items, and 3 finished 4L ice cream tubs with exact codes and UOMs."
+    },
+    {
+      "file": "./evidence/04_batch_pulp_001.png",
+      "title": "Raw Material Batch",
+      "badge": "PULP-001",
+      "caption": "RM-MNG-PULP batch expiring 30-06-2027, showing 5 Kg remaining after manufacturing consumption."
+    },
+    {
+      "file": "./evidence/05_boms_list.png",
+      "title": "Bills of Materials",
+      "badge": "3 Submitted Defaults",
+      "caption": "Vanilla (₹358), Mango (₹378), and Chocolate (₹370) — active, default, and submitted."
+    },
+    {
+      "file": "./evidence/06_bom_mango.png",
+      "title": "Mango Recipe BOM",
+      "badge": "BOM-FG-MNG-4L-001",
+      "caption": "All 6 components per 4L tub totaling ₹378.00 material cost (RM from Raw Material Store, PM from Packaging Store)."
+    },
+    {
+      "file": "./evidence/07_opening_stock_reconciliation.png",
+      "title": "Opening Stock",
+      "badge": "MAT-RECO-2026-00001",
+      "caption": "Submitted Opening Stock Reconciliation across 8 rows totaling ₹11,750.00 against Temporary Opening - FIC."
+    },
+    {
+      "file": "./evidence/08_purchase_invoice_531.png",
+      "title": "Packaging Purchase",
+      "badge": "ACC-PINV-2026-00001",
+      "caption": "PackRight Polymers: 30 tubs + 30 lids = ₹450.00 + Input CGST ₹40.50 + Input SGST ₹40.50 = ₹531.00."
+    },
+    {
+      "file": "./evidence/09_work_order_completed.png",
+      "title": "Completed Work Order",
+      "badge": "MFG-WO-2026-00001",
+      "caption": "10 tubs of FG-MNG-4L manufactured (Status: Completed) with exact required/transferred/consumed quantities."
+    },
+    {
+      "file": "./evidence/10_sales_invoice_3540.png",
+      "title": "Distributor Sales",
+      "badge": "ACC-SINV-2026-00001",
+      "caption": "City Scoop Distributors (Distributor price list): 4 tubs × ₹750 = ₹3,000 + Output CGST ₹270 + Output SGST ₹270 = ₹3,540.00."
+    },
+    {
+      "file": "./evidence/11_stock_balance_closing.png",
+      "title": "Closing Stock Balance",
+      "badge": "₹10,688.00 Total",
+      "caption": "All 9 closing balances verified (RM-SUGAR 4, RM-MNG-PULP 5, PM-TUB-4L 40, FG-MNG-4L 6, and all other items exact)."
+    },
+    {
+      "file": "./evidence/12_stock_ledger.png",
+      "title": "Stock Ledger Audit",
+      "badge": "30 Movements",
+      "caption": "Chronological audit trail across opening reconciliation, purchase, WIP transfer, manufacture, and distributor sale."
+    },
+    {
+      "file": "./evidence/13_batch_mng_001.png",
+      "title": "Finished Goods Batch",
+      "badge": "MNG-001",
+      "caption": "FG-MNG-4L batch expiring 30-06-2027, showing 6 Nos remaining in Finished Goods - FIC and linked bundles."
+    }
+  ]
+}

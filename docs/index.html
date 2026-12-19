@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pure Dairy Foods — ERPNext v16 Operations Showcase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            ink: '#0F172A',
+            canvas: '#F6F7F9',
+            brand: '#0F766E',
+            mango: '#D97706',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background: #F6F7F9; color: #0F172A; font-feature-settings: "cv02", "cv03", "cv04", "cv11"; }
+    .num { font-variant-numeric: tabular-nums; }
+    .card { background: #FFFFFF; border: 1px solid #E2E8F0; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
+    .tab-btn { transition: all 0.16s ease; }
+    .tab-btn.active { background: #0F172A; color: #FFFFFF; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.18); }
+    .tab-btn:not(.active):hover { background: #F1F5F9; color: #0F172A; }
+    .pipeline-step::after { content: "→"; position: absolute; right: -14px; top: 50%; transform: translateY(-50%); color: #94A3B8; font-weight: 600; font-size: 14px; }
+    @media (max-width: 1024px) { .pipeline-step::after { display: none; } }
+    input[type="range"] { accent-color: #D97706; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 py-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center text-amber-400 font-bold text-lg shadow-sm shrink-0">
+            F
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900">Pure Dairy Foods</h1>
+              <span class="text-xs font-mono font-medium px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">Frostline · FIC</span>
+              <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">ERPNext v16.64.0</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">End-to-End Manufacturing, Procurement, Batch Traceability, GST &amp; Inventory Reconciliation</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5 text-xs">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            Audit Passed · 0 Errors
+          </span>
+          <a href="#evidence" onclick="switchTab('evidence'); return false;" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition">
+            13 Screenshots ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto pb-3 -mx-1 px-1" aria-label="Sections">
+        <button data-tab="overview" onclick="switchTab('overview')" class="tab-btn active whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600">Overview &amp; Flow</button>
+        <button data-tab="simulator" onclick="switchTab('simulator')" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600">BOM &amp; Work Order Simulator</button>
+        <button data-tab="inventory" onclick="switchTab('inventory')" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600">Stock &amp; Batch Traceability</button>
+        <button data-tab="accounting" onclick="switchTab('accounting')" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600">GST, GL &amp; Master Data</button>
+        <button data-tab="evidence" onclick="switchTab('evidence')" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600">Evidence Gallery (13)</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Static snapshot disclaimer -->
+  <div class="bg-slate-900 text-slate-300 text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
+      <span>Read-only interactive snapshot of verified ERPNext <span class="font-mono text-white">v16.64.0</span> records (posting date: <span class="font-mono text-white">17 Dec 2026</span>). The live Frappe + MariaDB + Redis instance runs locally via <span class="font-mono text-amber-300">frappe_docker</span>.</span>
+      <span class="font-mono text-slate-400">Company: Frostline Ice Cream Private Limited (INR · Asia/Kolkata)</span>
+    </div>
+  </div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <div id="loading" class="card rounded-2xl p-10 text-center text-slate-500 text-sm">Loading verified ERPNext audit snapshot…</div>
+
+    <!-- TAB 1: OVERVIEW -->
+    <section id="panel-overview" class="hidden space-y-6">
+      <!-- KPI Row -->
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5" id="kpi-grid"></div>
+
+      <!-- End-to-End Pipeline -->
+      <div class="card rounded-2xl p-5">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Connected Factory Workflow (17 Dec 2026)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Every stage maps directly to a submitted ERPNext document — no skipped steps or manual balance edits.</p>
+          </div>
+          <span class="text-xs font-mono text-slate-500">30 Stock Ledger Entries · 6 Batch Bundles</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4" id="pipeline-grid"></div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid lg:grid-cols-2 gap-5">
+        <div class="card rounded-2xl p-5">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Closing Inventory Value by Item (₹)</h3>
+              <p class="text-xs text-slate-500">Total ₹10,688.00 across 9 active stock lines · Production WIP = ₹0.00</p>
+            </div>
+            <span class="text-xs font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-600">FIFO</span>
+          </div>
+          <div class="h-64"><canvas id="chartStock"></canvas></div>
+        </div>
+        <div class="card rounded-2xl p-5">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Mango 4L Unit Economics &amp; GST Position (₹)</h3>
+              <p class="text-xs text-slate-500">Selling ₹750 vs. BOM cost ₹378 (49.6% gross margin) · Net GST Payable ₹459</p>
+            </div>
+            <span class="text-xs font-mono px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">FG-MNG-4L</span>
+          </div>
+          <div class="h-64"><canvas id="chartEconomics"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Document Register & Key Implementation Notes -->
+      <div class="grid lg:grid-cols-3 gap-5">
+        <div class="lg:col-span-2 card rounded-2xl p-5">
+          <h3 class="text-sm font-bold text-slate-900 mb-3">Verified ERPNext Document Register</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[11px]">
+                  <th class="py-2 pr-3">Time</th>
+                  <th class="py-2 pr-3">DocType</th>
+                  <th class="py-2 pr-3">Document ID</th>
+                  <th class="py-2 pr-3">Status</th>
+                  <th class="py-2 text-right">Impact</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100" id="doc-register-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card rounded-2xl p-5">
+          <h3 class="text-sm font-bold text-slate-900 mb-3">Implementation Notes</h3>
+          <ul class="space-y-2.5 text-xs text-slate-600 leading-relaxed" id="impl-notes"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BOM & WORK ORDER SIMULATOR -->
+    <section id="panel-simulator" class="hidden space-y-6">
+      <div class="card rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-100">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">BOM &amp; Work Order Requirement Simulator</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Select any of the 3 submitted ERPNext BOMs and adjust batch size to inspect exact store requisitions and stock sufficiency (<span class="font-mono">allow_negative_stock = 0</span>).</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2" id="bom-selector-btns"></div>
+        </div>
+
+        <div class="grid lg:grid-cols-3 gap-6 pt-5">
+          <!-- Controls & Unit Economics -->
+          <div class="space-y-4">
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <label for="sim-qty" class="text-xs font-semibold uppercase tracking-wider text-slate-600">Qty To Manufacture (4L Tubs)</label>
+                <input id="sim-qty-num" type="number" min="1" max="60" value="10" class="w-16 text-right font-mono text-sm font-bold border border-slate-300 rounded-lg px-2 py-1 bg-white" />
+              </div>
+              <input id="sim-qty" type="range" min="1" max="50" value="10" class="w-full" />
+              <div class="flex justify-between text-[11px] font-mono text-slate-400">
+                <span>1 tub</span><span>10 tubs (actual WO)</span><span>25</span><span>50 tubs</span>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-white border border-slate-200 p-4 space-y-2.5 text-xs" id="sim-economics"></div>
+
+            <div class="rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-900 leading-relaxed">
+              <strong>Actual Demo Run:</strong> Only <strong>Mango (<span class="font-mono">FG-MNG-4L</span>)</strong> was manufactured (<span class="font-mono">MFG-WO-2026-00001</span>, 10 tubs) and sold (4 tubs) in ERPNext. Vanilla and Chocolate BOMs are loaded, verified, and submitted for planning.
+            </div>
+          </div>
+
+          <!-- Component Table -->
+          <div class="lg:col-span-2">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-slate-900" id="sim-table-title">Required Materials</h3>
+              <span id="sim-overall-badge" class="text-xs font-medium px-2.5 py-0.5 rounded-full"></span>
+            </div>
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[11px]">
+                  <tr>
+                    <th class="py-2.5 px-3">Component</th>
+                    <th class="py-2.5 px-3">Source Warehouse</th>
+                    <th class="py-2.5 px-3 text-right">Per Tub</th>
+                    <th class="py-2.5 px-3 text-right">Required</th>
+                    <th class="py-2.5 px-3 text-right">Current Stock</th>
+                    <th class="py-2.5 px-3 text-right">Cost (₹)</th>
+                    <th class="py-2.5 px-3 text-center">Check</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 bg-white" id="sim-body"></tbody>
+                <tfoot class="bg-slate-50 border-t border-slate-200 font-semibold" id="sim-foot"></tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compare all 3 BOMs -->
+      <div class="grid md:grid-cols-3 gap-4" id="bom-compare-cards"></div>
+    </section>
+
+    <!-- TAB 3: STOCK & BATCH TRACEABILITY -->
+    <section id="panel-inventory" class="hidden space-y-6">
+      <!-- Batch Lineage Cards -->
+      <div class="grid lg:grid-cols-2 gap-5" id="batch-lineage-grid"></div>
+
+      <!-- Closing Stock Balance Table -->
+      <div class="card rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Closing Stock Balance (31 Dec 2026)</h2>
+            <p class="text-xs text-slate-500">All 4 headline checks match exactly: Sugar 4 Kg · Mango pulp 5 Kg · Tubs 40 · Mango 4L 6 Nos.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="sb-filter-wh" onchange="renderStockBalance()" class="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white">
+              <option value="">All Warehouses</option>
+              <option value="Raw Material Store - FIC">Raw Material Store - FIC</option>
+              <option value="Packaging Store - FIC">Packaging Store - FIC</option>
+              <option value="Finished Goods - FIC">Finished Goods - FIC</option>
+            </select>
+            <input id="sb-search" oninput="renderStockBalance()" type="search" placeholder="Search item…" class="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white w-40" />
+          </div>
+        </div>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[11px]">
+              <tr>
+                <th class="py-2.5 px-3">Item Code</th>
+                <th class="py-2.5 px-3">Item Name</th>
+                <th class="py-2.5 px-3">Warehouse</th>
+                <th class="py-2.5 px-3 text-right">Opening</th>
+                <th class="py-2.5 px-3 text-right">In</th>
+                <th class="py-2.5 px-3 text-right">Out</th>
+                <th class="py-2.5 px-3 text-right">Closing</th>
+                <th class="py-2.5 px-3 text-right">Rate (₹)</th>
+                <th class="py-2.5 px-3 text-right">Value (₹)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100" id="sb-body"></tbody>
+            <tfoot class="bg-slate-50 border-t border-slate-200 font-semibold" id="sb-foot"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Stock Ledger Explorer -->
+      <div class="card rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Chronological Stock Ledger (30 Entries)</h2>
+            <p class="text-xs text-slate-500">Every inventory movement linked to its voucher and Serial and Batch Bundle.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="sle-filter-voucher" onchange="renderStockLedger()" class="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white">
+              <option value="">All Vouchers (5)</option>
+            </select>
+            <select id="sle-filter-item" onchange="renderStockLedger()" class="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white">
+              <option value="">All Items (9)</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto max-h-[460px] border border-slate-200 rounded-xl">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[11px] sticky top-0">
+              <tr>
+                <th class="py-2.5 px-3">#</th>
+                <th class="py-2.5 px-3">Date / Time</th>
+                <th class="py-2.5 px-3">Item</th>
+                <th class="py-2.5 px-3">Warehouse</th>
+                <th class="py-2.5 px-3 text-right">In</th>
+                <th class="py-2.5 px-3 text-right">Out</th>
+                <th class="py-2.5 px-3 text-right">Bal Qty</th>
+                <th class="py-2.5 px-3 text-right">Val Diff (₹)</th>
+                <th class="py-2.5 px-3">Voucher</th>
+                <th class="py-2.5 px-3">Batch Bundle</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100" id="sle-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: GST, GL & MASTER DATA -->
+    <section id="panel-accounting" class="hidden space-y-6">
+      <!-- Invoices side-by-side -->
+      <div class="grid md:grid-cols-2 gap-5" id="invoices-grid"></div>
+
+      <!-- Net GST Offset Bar -->
+      <div class="card rounded-2xl p-5" id="gst-offset-card"></div>
+
+      <!-- Trial Balance -->
+      <div class="card rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">General Ledger Trial Balance</h2>
+            <p class="text-xs text-slate-500">All 10 posted accounts balance exactly (Total Debit = Total Credit = ₹17,333.00).</p>
+          </div>
+          <span class="text-xs font-mono px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">Diff: ₹0.00</span>
+        </div>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[11px]">
+              <tr>
+                <th class="py-2.5 px-3">Account</th>
+                <th class="py-2.5 px-3 text-right">Debit (₹)</th>
+                <th class="py-2.5 px-3 text-right">Credit (₹)</th>
+                <th class="py-2.5 px-3 text-right">Net Balance (₹)</th>
+                <th class="py-2.5 px-3">Role</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100" id="gl-body"></tbody>
+            <tfoot class="bg-slate-50 border-t border-slate-200 font-semibold" id="gl-foot"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Master Data: 11 Items -->
+      <div class="card rounded-2xl p-5">
+        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-1">Item Master (11 Items)</h2>
+        <p class="text-xs text-slate-500 mb-3">Batch &amp; expiry tracking enabled on exact 4 perishable SKUs. HSN codes stored as text in Customs Tariff Number (<span class="font-mono">0402</span>, <span class="font-mono">0405</span> leading zeros preserved).</p>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[11px]">
+              <tr>
+                <th class="py-2.5 px-3">Item Code</th>
+                <th class="py-2.5 px-3">Name</th>
+                <th class="py-2.5 px-3">Group</th>
+                <th class="py-2.5 px-3">UOM</th>
+                <th class="py-2.5 px-3">HSN</th>
+                <th class="py-2.5 px-3 text-right">GST %</th>
+                <th class="py-2.5 px-3 text-center">Batch / Expiry</th>
+                <th class="py-2.5 px-3 text-right">Val Rate (₹)</th>
+                <th class="py-2.5 px-3">Default Warehouse</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100" id="items-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Parties & Price List -->
+      <div class="grid md:grid-cols-2 gap-5">
+        <div class="card rounded-2xl p-5">
+          <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-3">Supplier &amp; Customer (Delhi)</h3>
+          <div class="space-y-3" id="parties-cards"></div>
+        </div>
+        <div class="card rounded-2xl p-5">
+          <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-3">Distributor Selling Price List (INR)</h3>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[11px]">
+                <tr>
+                  <th class="py-2.5 px-3">Item</th>
+                  <th class="py-2.5 px-3 text-right">BOM Cost (₹)</th>
+                  <th class="py-2.5 px-3 text-right">Selling Rate (₹)</th>
+                  <th class="py-2.5 px-3 text-right">Gross Margin</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100" id="prices-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: EVIDENCE GALLERY -->
+    <section id="panel-evidence" class="hidden space-y-5">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Verified ERPNext UI Evidence (13 Screenshots)</h2>
+          <p class="text-xs text-slate-500">Captured directly from the live <span class="font-mono">http://localhost:8080</span> ERPNext v16.64.0 instance. Click any card to zoom.</p>
+        </div>
+        <span class="text-xs font-mono text-slate-500">Use ← / → / Esc inside lightbox</span>
+      </div>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4" id="evidence-grid"></div>
+    </section>
+  </main>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeLightbox(event)">
+    <div class="max-w-5xl w-full bg-white rounded-2xl overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200">
+        <div>
+          <div class="flex items-center gap-2">
+            <h4 id="lb-title" class="text-sm font-bold text-slate-900"></h4>
+            <span id="lb-badge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200"></span>
+          </div>
+          <p id="lb-caption" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="stepLightbox(-1)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold">← Prev</button>
+          <button onclick="stepLightbox(1)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold">Next →</button>
+          <button onclick="closeLightbox()" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-semibold">✕</button>
+        </div>
+      </div>
+      <div class="bg-slate-100 p-3 flex items-center justify-center max-h-[80vh] overflow-auto">
+        <img id="lb-img" src="" alt="" class="max-w-full max-h-[75vh] object-contain rounded-lg border border-slate-200 bg-white shadow-sm" />
+      </div>
+    </div>
+  </div>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-8 border-t border-slate-200 text-xs text-slate-500 flex flex-wrap items-center justify-between gap-2">
+    <span>Built by <strong>Yadul Jain</strong> · Pure Dairy Foods (<span class="font-mono">Frostline Ice Cream Private Limited · FIC</span>) ERPNext v16 Implementation</span>
+    <span class="font-mono">Static showcase generated from verified audit snapshot · Zero fabricated balances</span>
+  </footer>
+
+  <script>
+    let DATA = null;
+    let activeBom = 'FG-MNG-4L';
+    let lbIndex = 0;
+    let chartsInitialized = false;
+
+    const fmtINR = (v, dec = 2) => {
+      const n = Number(v || 0);
+      return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    };
+    const fmtQty = (v) => {
+      const n = Number(v || 0);
+      return Number.isInteger(n) ? n.toString() : n.toFixed(2).replace(/\.?0+$/, '');
+    };
+
+    const GL_ROLES = {
+      'Stock In Hand - FIC': 'Current Asset — matches closing Stock Balance',
+      'Temporary Opening - FIC': 'Opening stock offset (non-P&L)',
+      'Input Tax CGST - FIC': 'Input Tax Credit (9% on ₹450 purchase)',
+      'Input Tax SGST - FIC': 'Input Tax Credit (9% on ₹450 purchase)',
+      'Output Tax CGST - FIC': 'Output GST Liability (9% on ₹3,000 sale)',
+      'Output Tax SGST - FIC': 'Output GST Liability (9% on ₹3,000 sale)',
+      'Creditors - FIC': 'Payable — PackRight Polymers',
+      'Debtors - FIC': 'Receivable — City Scoop Distributors',
+      'Sales - FIC': 'Revenue (4 × ₹750 Mango 4L)',
+      'Cost of Goods Sold - FIC': 'COGS (4 × ₹378 Mango 4L)',
+    };
+
+    function switchTab(name) {
+      document.querySelectorAll('section[id^="panel-"]').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      document.getElementById('panel-' + name).classList.remove('hidden');
+      if (name === 'overview' && !chartsInitialized && DATA) initCharts();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function boot() {
+      const res = await fetch('./data.json');
+      DATA = await res.json();
+      document.getElementById('loading').classList.add('hidden');
+      renderOverview();
+      renderSimulatorControls();
+      renderSimulator();
+      renderInventoryFilters();
+      renderBatchLineage();
+      renderStockBalance();
+      renderStockLedger();
+      renderAccounting();
+      renderEvidence();
+      switchTab('overview');
+    }
+
+    function renderOverview() {
+      const k = DATA.kpis;
+      const kpis = [
+        { label: 'Opening Stock', value: fmtINR(k.opening_stock_value, 0), sub: '8 rows · PULP-001', tone: 'slate' },
+        { label: 'Packaging Purchase', value: fmtINR(k.purchase_total, 0), sub: '₹450 + ₹81 GST', tone: 'blue' },
+        { label: 'Mango Produced', value: `${k.manufactured_qty} Nos`, sub: `MNG-001 · ${fmtINR(k.manufactured_value, 0)}`, tone: 'amber' },
+        { label: 'Distributor Sale', value: fmtINR(k.sales_total, 0), sub: '4 tubs · ₹540 GST', tone: 'teal' },
+        { label: 'Closing Inventory', value: fmtINR(k.closing_stock_value, 0), sub: '9 lines · WIP = ₹0', tone: 'emerald' },
+        { label: 'Net GST Payable', value: fmtINR(k.net_gst_payable, 0), sub: '₹540 out − ₹81 in', tone: 'purple' },
+      ];
+      const toneMap = {
+        slate: 'border-t-slate-400',
+        blue: 'border-t-blue-500',
+        amber: 'border-t-amber-500',
+        teal: 'border-t-teal-600',
+        emerald: 'border-t-emerald-500',
+        purple: 'border-t-indigo-500',
+      };
+      document.getElementById('kpi-grid').innerHTML = kpis.map(c => `
+        <div class="card rounded-xl p-4 border-t-[3px] ${toneMap[c.tone]}">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">${c.label}</p>
+          <p class="text-xl font-bold text-slate-900 mt-1 num">${c.value}</p>
+          <p class="text-[11px] text-slate-500 mt-0.5 font-mono">${c.sub}</p>
+        </div>
+      `).join('');
+
+      const steps = [
+        { step: '01', title: 'Opening Stock', doc: 'MAT-RECO-2026-00001', detail: '8 SKUs loaded (₹11,750), PULP-001 attached', badge: '09:00' },
+        { step: '02', title: 'Packaging Buy', doc: 'ACC-PINV-2026-00001', detail: '30 tubs + 30 lids from PackRight (₹531)', badge: '10:00' },
+        { step: '03', title: 'Issue to WIP', doc: 'MAT-STE-2026-00001', detail: 'RM & PM moved to Production WIP - FIC', badge: '11:00' },
+        { step: '04', title: 'Manufacture', doc: 'MAT-STE-2026-00002', detail: '10 FG-MNG-4L tubs @ ₹378 · MNG-001', badge: '11:30' },
+        { step: '05', title: 'Distributor Sale', doc: 'ACC-SINV-2026-00001', detail: '4 tubs @ ₹750 to City Scoop (₹3,540)', badge: '12:00' },
+        { step: '06', title: 'Audit & Reconcile', doc: 'Stock Balance + GL', detail: '6 tubs left · ₹10,688 · ₹459 net GST', badge: '0 Err' },
+      ];
+      document.getElementById('pipeline-grid').innerHTML = steps.map(s => `
+        <div class="pipeline-step relative rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+          <div class="flex items-center justify-between text-[11px] font-mono mb-1.5">
+            <span class="font-bold text-amber-700">${s.step}</span>
+            <span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-500">${s.badge}</span>
+          </div>
+          <p class="text-xs font-bold text-slate-900">${s.title}</p>
+          <p class="text-[11px] font-mono text-teal-700 mt-0.5 truncate" title="${s.doc}">${s.doc}</p>
+          <p class="text-[11px] text-slate-500 mt-1 leading-snug">${s.detail}</p>
+        </div>
+      `).join('');
+
+      const reg = [
+        ['09:00', 'Stock Reconciliation', 'MAT-RECO-2026-00001', 'Submitted', '₹11,750.00 Opening'],
+        ['10:00', 'Purchase Invoice', 'ACC-PINV-2026-00001', 'Unpaid · Submitted', '₹531.00 (+30 tubs/lids)'],
+        ['11:00', 'Work Order', 'MFG-WO-2026-00001', 'Completed', '10 Nos FG-MNG-4L'],
+        ['11:00', 'Stock Entry (Transfer)', 'MAT-STE-2026-00001', 'Submitted', '₹3,780.00 → WIP'],
+        ['11:30', 'Stock Entry (Manufacture)', 'MAT-STE-2026-00002', 'Submitted', '₹3,780.00 → FG'],
+        ['12:00', 'Sales Invoice', 'ACC-SINV-2026-00001', 'Unpaid · Submitted', '₹3,540.00 (−4 tubs)'],
+      ];
+      document.getElementById('doc-register-body').innerHTML = reg.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 pr-3 font-mono text-slate-500">${r[0]}</td>
+          <td class="py-2.5 pr-3 font-medium text-slate-800">${r[1]}</td>
+          <td class="py-2.5 pr-3 font-mono text-teal-700">${r[2]}</td>
+          <td class="py-2.5 pr-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-medium ${r[3] === 'Completed' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-700'}">${r[3]}</span></td>
+          <td class="py-2.5 text-right font-mono num text-slate-900">${r[4]}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('impl-notes').innerHTML = DATA.notes.map(n => `
+        <li class="flex gap-2">
+          <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>
+          <span>${n}</span>
+        </li>
+      `).join('');
+    }
+
+    function initCharts() {
+      chartsInitialized = true;
+      const sb = DATA.stock_balance.slice().sort((a, b) => b.bal_val - a.bal_val);
+      const colors = sb.map(r => r.item_group === 'Finished Goods' ? '#D97706' : r.item_group === 'Packaging' ? '#0F766E' : '#334155');
+      new Chart(document.getElementById('chartStock'), {
+        type: 'bar',
+        data: {
+          labels: sb.map(r => r.item_code),
+          datasets: [{
+            label: 'Closing Value (₹)',
+            data: sb.map(r => r.bal_val),
+            backgroundColor: colors,
+            borderRadius: 6,
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          indexAxis: 'y',
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: ctx => ` ${fmtINR(ctx.raw)} (${fmtQty(sb[ctx.dataIndex].bal_qty)} ${sb[ctx.dataIndex].stock_uom})` } }
+          },
+          scales: {
+            x: { grid: { color: '#F1F5F9' }, ticks: { callback: v => '₹' + v } },
+            y: { grid: { display: false }, ticks: { font: { family: 'JetBrains Mono', size: 11 } } }
+          }
+        }
+      });
+
+      new Chart(document.getElementById('chartEconomics'), {
+        type: 'bar',
+        data: {
+          labels: ['Mango Cost\n(per tub)', 'Distributor Price\n(per tub)', 'Input GST\n(Purchase)', 'Output GST\n(Sales)', 'Net GST\nPayable'],
+          datasets: [{
+            label: 'Amount (₹)',
+            data: [378, 750, 81, 540, 459],
+            backgroundColor: ['#475569', '#D97706', '#0EA5E9', '#0F766E', '#6366F1'],
+            borderRadius: 6,
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: ctx => ' ' + fmtINR(ctx.raw) } }
+          },
+          scales: {
+            y: { grid: { color: '#F1F5F9' }, ticks: { callback: v => '₹' + v } },
+            x: { grid: { display: false }, ticks: { font: { size: 10.5 } } }
+          }
+        }
+      });
+    }
+
+    function renderSimulatorControls() {
+      const btns = ['FG-MNG-4L', 'FG-VAN-4L', 'FG-CHO-4L'];
+      document.getElementById('bom-selector-btns').innerHTML = btns.map(code => {
+        const b = DATA.boms[code];
+        const short = code.includes('MNG') ? 'Mango' : code.includes('VAN') ? 'Vanilla' : 'Chocolate';
+        return `<button onclick="selectBom('${code}')" id="bom-btn-${code}" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition">${short} <span class="font-mono opacity-80">(${fmtINR(b.total_cost, 0)})</span></button>`;
+      }).join('');
+
+      const range = document.getElementById('sim-qty');
+      const num = document.getElementById('sim-qty-num');
+      range.addEventListener('input', () => { num.value = range.value; renderSimulator(); });
+      num.addEventListener('input', () => {
+        let v = Math.max(1, Math.min(60, parseInt(num.value || '1', 10)));
+        range.value = Math.min(50, v);
+        renderSimulator();
+      });
+
+      document.getElementById('bom-compare-cards').innerHTML = btns.map(code => {
+        const b = DATA.boms[code];
+        const margin = b.selling_rate - b.total_cost;
+        const pct = (margin / b.selling_rate * 100).toFixed(1);
+        const accent = code === 'FG-MNG-4L' ? 'border-amber-300 ring-1 ring-amber-100' : 'border-slate-200';
+        return `
+          <div class="card rounded-2xl p-4 ${accent}">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="font-mono text-[11px] text-slate-500">${b.name}</p>
+                <h4 class="text-sm font-bold text-slate-900 mt-0.5">${b.item_name}</h4>
+              </div>
+              <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full ${code === 'FG-MNG-4L' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'}">${code === 'FG-MNG-4L' ? 'Manufactured' : 'Default BOM'}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-slate-100 text-xs">
+              <div><p class="text-[10px] uppercase text-slate-400">BOM Cost</p><p class="font-bold num text-slate-900">${fmtINR(b.total_cost, 0)}</p></div>
+              <div><p class="text-[10px] uppercase text-slate-400">Sell Rate</p><p class="font-bold num text-teal-700">${fmtINR(b.selling_rate, 0)}</p></div>
+              <div><p class="text-[10px] uppercase text-slate-400">Margin</p><p class="font-bold num text-emerald-700">${pct}%</p></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectBom(code) {
+      activeBom = code;
+      renderSimulator();
+    }
+
+    function renderSimulator() {
+      ['FG-MNG-4L', 'FG-VAN-4L', 'FG-CHO-4L'].forEach(code => {
+        const el = document.getElementById('bom-btn-' + code);
+        if (code === activeBom) {
+          el.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold border bg-slate-900 text-white border-slate-900 shadow-sm transition';
+        } else {
+          el.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold border bg-white text-slate-700 border-slate-200 hover:bg-slate-50 transition';
+        }
+      });
+
+      const qty = Math.max(1, parseInt(document.getElementById('sim-qty-num').value || '10', 10));
+      const b = DATA.boms[activeBom];
+      document.getElementById('sim-table-title').textContent = `${b.name} — Required for ${qty} tub${qty === 1 ? '' : 's'}`;
+
+      let allOk = true;
+      let totalCost = 0;
+      const rowsHtml = b.components.map(c => {
+        const req = +(c.qty * qty).toFixed(4);
+        const cost = +(req * c.rate).toFixed(2);
+        const diff = +(c.closing_qty - req).toFixed(4);
+        const ok = diff >= -1e-6;
+        if (!ok) allOk = false;
+        totalCost += cost;
+        return `
+          <tr class="${ok ? '' : 'bg-rose-50/60'}">
+            <td class="py-2.5 px-3"><span class="font-mono font-medium text-slate-900">${c.component}</span><div class="text-[11px] text-slate-500">${c.component_name}</div></td>
+            <td class="py-2.5 px-3 font-mono text-[11px] text-slate-600">${c.source_warehouse}</td>
+            <td class="py-2.5 px-3 text-right font-mono num text-slate-600">${fmtQty(c.qty)} ${c.uom}</td>
+            <td class="py-2.5 px-3 text-right font-mono num font-semibold text-slate-900">${fmtQty(req)} ${c.uom}</td>
+            <td class="py-2.5 px-3 text-right font-mono num text-slate-600">${fmtQty(c.closing_qty)} ${c.uom}</td>
+            <td class="py-2.5 px-3 text-right font-mono num text-slate-900">${fmtINR(cost)}</td>
+            <td class="py-2.5 px-3 text-center">
+              ${ok
+                ? `<span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">In Stock</span>`
+                : `<span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-medium bg-rose-100 text-rose-800 border border-rose-200">Short ${fmtQty(Math.abs(diff))}</span>`}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('sim-body').innerHTML = rowsHtml;
+      document.getElementById('sim-foot').innerHTML = `
+        <tr>
+          <td colspan="5" class="py-2.5 px-3 text-right text-slate-600">Total Material Cost (${qty} tub${qty === 1 ? '' : 's'})</td>
+          <td class="py-2.5 px-3 text-right font-mono num text-slate-900">${fmtINR(totalCost)}</td>
+          <td></td>
+        </tr>
+      `;
+
+      const badge = document.getElementById('sim-overall-badge');
+      badge.className = allOk
+        ? 'text-xs font-medium px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200'
+        : 'text-xs font-medium px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200';
+      badge.textContent = allOk ? 'Sufficient closing stock for run' : 'Blocked by allow_negative_stock = 0';
+
+      const revenue = qty * b.selling_rate;
+      const gp = revenue - totalCost;
+      const gst = +(revenue * 0.18).toFixed(2);
+      document.getElementById('sim-economics').innerHTML = `
+        <div class="flex justify-between"><span class="text-slate-500">Material Cost / Tub</span><span class="font-mono font-semibold num">${fmtINR(b.total_cost)}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Distributor Rate / Tub</span><span class="font-mono font-semibold num text-teal-700">${fmtINR(b.selling_rate)}</span></div>
+        <div class="border-t border-slate-100 pt-2 flex justify-between"><span class="text-slate-500">Run Material Cost</span><span class="font-mono font-bold num">${fmtINR(totalCost)}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Projected Revenue (ex-GST)</span><span class="font-mono font-bold num">${fmtINR(revenue)}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Output GST (9%+9%)</span><span class="font-mono num text-slate-600">${fmtINR(gst)}</span></div>
+        <div class="border-t border-slate-100 pt-2 flex justify-between text-emerald-700"><span class="font-semibold">Gross Profit (${((gp / revenue) * 100).toFixed(1)}%)</span><span class="font-mono font-bold num">${fmtINR(gp)}</span></div>
+      `;
+    }
+
+    function renderBatchLineage() {
+      const pulpMoves = DATA.batch_bundles.filter(b => b.batch_no === 'PULP-001');
+      const mngMoves = DATA.batch_bundles.filter(b => b.batch_no === 'MNG-001');
+      const card = (title, item, exp, qty, uom, moves, accent) => `
+        <div class="card rounded-2xl p-5 border-l-4 ${accent}">
+          <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+            <div>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">${item}</span>
+              <h3 class="text-lg font-bold font-mono text-slate-900">${title}</h3>
+            </div>
+            <div class="text-right">
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 num">${fmtQty(qty)} ${uom} left</span>
+              <p class="text-[11px] font-mono text-slate-500 mt-1">Expiry: ${exp}</p>
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            ${moves.map(m => `
+              <div class="flex items-center justify-between gap-2 text-[11px] px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-100">
+                <div class="min-w-0">
+                  <span class="font-mono text-teal-700 font-medium">${m.voucher_no}</span>
+                  <span class="text-slate-500 ml-1">· ${m.warehouse}</span>
+                  <div class="font-mono text-[10px] text-slate-400">Bundle: ${m.name}</div>
+                </div>
+                <span class="font-mono font-bold num shrink-0 ${m.qty >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${m.qty >= 0 ? '+' : ''}${fmtQty(m.qty)} ${uom}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      document.getElementById('batch-lineage-grid').innerHTML =
+        card('PULP-001', 'RM-MNG-PULP · Mango pulp', '30 Jun 2027', 5, 'Kg', pulpMoves, 'border-l-amber-500') +
+        card('MNG-001', 'FG-MNG-4L · Mango ice cream 4L', '30 Jun 2027', 6, 'Nos', mngMoves, 'border-l-teal-600');
+    }
+
+    function renderInventoryFilters() {
+      const vouchers = [...new Set(DATA.stock_ledger_entries.map(r => r.voucher_no))];
+      const items = [...new Set(DATA.stock_ledger_entries.map(r => r.item_code))].sort();
+      document.getElementById('sle-filter-voucher').innerHTML = `<option value="">All Vouchers (${vouchers.length})</option>` + vouchers.map(v => `<option value="${v}">${v}</option>`).join('');
+      document.getElementById('sle-filter-item').innerHTML = `<option value="">All Items (${items.length})</option>` + items.map(i => `<option value="${i}">${i}</option>`).join('');
+    }
+
+    function renderStockBalance() {
+      const wh = document.getElementById('sb-filter-wh').value;
+      const q = (document.getElementById('sb-search').value || '').toLowerCase();
+      const rows = DATA.stock_balance.filter(r => (!wh || r.warehouse === wh) && (!q || r.item_code.toLowerCase().includes(q) || r.item_name.toLowerCase().includes(q)));
+      document.getElementById('sb-body').innerHTML = rows.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3 font-mono font-semibold text-slate-900">${r.item_code}</td>
+          <td class="py-2.5 px-3 text-slate-700">${r.item_name}</td>
+          <td class="py-2.5 px-3 font-mono text-[11px] text-slate-600">${r.warehouse}</td>
+          <td class="py-2.5 px-3 text-right font-mono num text-slate-500">${fmtQty(r.opening_qty)}</td>
+          <td class="py-2.5 px-3 text-right font-mono num text-emerald-700">${r.in_qty ? '+' + fmtQty(r.in_qty) : '—'}</td>
+          <td class="py-2.5 px-3 text-right font-mono num text-rose-700">${r.out_qty ? '−' + fmtQty(r.out_qty) : '—'}</td>
+          <td class="py-2.5 px-3 text-right font-mono num font-bold text-slate-900">${fmtQty(r.bal_qty)} ${r.stock_uom}</td>
+          <td class="py-2.5 px-3 text-right font-mono num text-slate-600">${fmtINR(r.val_rate)}</td>
+          <td class="py-2.5 px-3 text-right font-mono num font-semibold text-slate-900">${fmtINR(r.bal_val)}</td>
+        </tr>
+      `).join('');
+      const totVal = rows.reduce((s, r) => s + r.bal_val, 0);
+      const totQty = rows.reduce((s, r) => s + r.bal_qty, 0);
+      document.getElementById('sb-foot').innerHTML = `
+        <tr>
+          <td colspan="6" class="py-2.5 px-3 text-right text-slate-600">Filtered Total (${rows.length} rows)</td>
+          <td class="py-2.5 px-3 text-right font-mono num">${fmtQty(totQty)}</td>
+          <td></td>
+          <td class="py-2.5 px-3 text-right font-mono num text-slate-900">${fmtINR(totVal)}</td>
+        </tr>
+      `;
+    }
+
+    function renderStockLedger() {
+      const vf = document.getElementById('sle-filter-voucher').value;
+      const it = document.getElementById('sle-filter-item').value;
+      const rows = DATA.stock_ledger_entries.filter(r => (!vf || r.voucher_no === vf) && (!it || r.item_code === it));
+      document.getElementById('sle-body').innerHTML = rows.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2 px-3 font-mono text-slate-400">${r.idx}</td>
+          <td class="py-2 px-3 font-mono text-[11px] text-slate-600 whitespace-nowrap">${r.date}</td>
+          <td class="py-2 px-3 font-mono font-medium text-slate-900">${r.item_code}</td>
+          <td class="py-2 px-3 font-mono text-[11px] text-slate-600">${r.warehouse}</td>
+          <td class="py-2 px-3 text-right font-mono num text-emerald-700">${r.in_qty > 0 ? '+' + fmtQty(r.in_qty) : ''}</td>
+          <td class="py-2 px-3 text-right font-mono num text-rose-700">${r.out_qty < 0 ? fmtQty(r.out_qty) : ''}</td>
+          <td class="py-2 px-3 text-right font-mono num font-semibold">${fmtQty(r.qty_after_transaction)}</td>
+          <td class="py-2 px-3 text-right font-mono num ${r.stock_value_difference >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${fmtINR(r.stock_value_difference)}</td>
+          <td class="py-2 px-3 font-mono text-[11px] text-teal-700 whitespace-nowrap">${r.voucher_no}</td>
+          <td class="py-2 px-3 font-mono text-[10px] text-slate-400">${r.serial_and_batch_bundle || '—'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAccounting() {
+      document.getElementById('invoices-grid').innerHTML = `
+        <div class="card rounded-2xl p-5 border-t-[3px] border-t-blue-500">
+          <div class="flex items-start justify-between mb-3">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Purchase Invoice · Input GST</p>
+              <h3 class="text-base font-bold font-mono text-slate-900">ACC-PINV-2026-00001</h3>
+              <p class="text-xs text-slate-500 mt-0.5">PackRight Polymers · <span class="font-mono">07AABCP5678B1ZG</span></p>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 text-[11px] font-semibold">Update Stock ✓</span>
+          </div>
+          <div class="space-y-1.5 text-xs border-t border-slate-100 pt-3">
+            <div class="flex justify-between"><span>PM-TUB-4L · 30 × ₹12.00</span><span class="font-mono num">₹360.00</span></div>
+            <div class="flex justify-between"><span>PM-LID · 30 × ₹3.00</span><span class="font-mono num">₹90.00</span></div>
+            <div class="flex justify-between pt-2 border-t border-slate-100 font-medium"><span>Taxable Net Total</span><span class="font-mono num">₹450.00</span></div>
+            <div class="flex justify-between text-slate-600"><span>Input Tax CGST - FIC (9%)</span><span class="font-mono num">₹40.50</span></div>
+            <div class="flex justify-between text-slate-600"><span>Input Tax SGST - FIC (9%)</span><span class="font-mono num">₹40.50</span></div>
+            <div class="flex justify-between pt-2 border-t border-slate-200 text-sm font-bold text-slate-900"><span>Grand Total</span><span class="font-mono num">₹531.00</span></div>
+          </div>
+        </div>
+
+        <div class="card rounded-2xl p-5 border-t-[3px] border-t-amber-500">
+          <div class="flex items-start justify-between mb-3">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Sales Invoice · Output GST</p>
+              <h3 class="text-base font-bold font-mono text-slate-900">ACC-SINV-2026-00001</h3>
+              <p class="text-xs text-slate-500 mt-0.5">City Scoop Distributors · <span class="font-mono">07AABCS4321C1ZX</span></p>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold">Batch MNG-001</span>
+          </div>
+          <div class="space-y-1.5 text-xs border-t border-slate-100 pt-3">
+            <div class="flex justify-between"><span>FG-MNG-4L · 4 × ₹750.00 (Distributor)</span><span class="font-mono num">₹3,000.00</span></div>
+            <div class="flex justify-between text-slate-400"><span>COGS (4 × ₹378.00)</span><span class="font-mono num">₹1,512.00</span></div>
+            <div class="flex justify-between pt-2 border-t border-slate-100 font-medium"><span>Taxable Net Total</span><span class="font-mono num">₹3,000.00</span></div>
+            <div class="flex justify-between text-slate-600"><span>Output Tax CGST - FIC (9%)</span><span class="font-mono num">₹270.00</span></div>
+            <div class="flex justify-between text-slate-600"><span>Output Tax SGST - FIC (9%)</span><span class="font-mono num">₹270.00</span></div>
+            <div class="flex justify-between pt-2 border-t border-slate-200 text-sm font-bold text-slate-900"><span>Grand Total</span><span class="font-mono num">₹3,540.00</span></div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('gst-offset-card').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Intra-State Delhi GST Offset Summary</h3>
+            <p class="text-xs text-slate-500 mt-0.5">All three parties carry Delhi state code <span class="font-mono">07</span>, so transactions split cleanly into CGST + SGST.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs font-mono">
+            <div class="px-3 py-2 rounded-lg bg-teal-50 border border-teal-200"><span class="text-teal-700 block text-[10px] uppercase">Output GST</span><strong class="text-sm text-teal-900">₹540.00</strong></div>
+            <span class="text-slate-400 font-bold">−</span>
+            <div class="px-3 py-2 rounded-lg bg-blue-50 border border-blue-200"><span class="text-blue-700 block text-[10px] uppercase">Input ITC</span><strong class="text-sm text-blue-900">₹81.00</strong></div>
+            <span class="text-slate-400 font-bold">=</span>
+            <div class="px-3 py-2 rounded-lg bg-slate-900 text-white"><span class="text-amber-300 block text-[10px] uppercase">Net Payable</span><strong class="text-sm">₹459.00</strong></div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('gl-body').innerHTML = DATA.gl_summary.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3 font-mono font-medium text-slate-900">${r.account}</td>
+          <td class="py-2.5 px-3 text-right font-mono num text-slate-700">${r.total_debit ? fmtINR(r.total_debit) : '—'}</td>
+          <td class="py-2.5 px-3 text-right font-mono num text-slate-700">${r.total_credit ? fmtINR(r.total_credit) : '—'}</td>
+          <td class="py-2.5 px-3 text-right font-mono num font-semibold ${r.net_balance >= 0 ? 'text-slate-900' : 'text-teal-700'}">${r.net_balance >= 0 ? fmtINR(r.net_balance) + ' Dr' : fmtINR(Math.abs(r.net_balance)) + ' Cr'}</td>
+          <td class="py-2.5 px-3 text-slate-500">${GL_ROLES[r.account] || ''}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('gl-foot').innerHTML = `
+        <tr>
+          <td class="py-2.5 px-3 text-slate-900">Trial Balance Total</td>
+          <td class="py-2.5 px-3 text-right font-mono num">${fmtINR(DATA.kpis.trial_balance_total)}</td>
+          <td class="py-2.5 px-3 text-right font-mono num">${fmtINR(DATA.kpis.trial_balance_total)}</td>
+          <td class="py-2.5 px-3 text-right font-mono num text-emerald-700">₹0.00</td>
+          <td></td>
+        </tr>
+      `;
+
+      document.getElementById('items-body').innerHTML = DATA.items.map(i => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2 px-3 font-mono font-semibold text-slate-900">${i['Item Code']}</td>
+          <td class="py-2 px-3 text-slate-700">${i['Item Name']}</td>
+          <td class="py-2 px-3 text-slate-600">${i['Item Group']}</td>
+          <td class="py-2 px-3 font-mono">${i['Stock UOM'].toLowerCase() === 'kg' ? 'Kg' : i['Stock UOM']}</td>
+          <td class="py-2 px-3 font-mono text-slate-700">${i['HSN']}</td>
+          <td class="py-2 px-3 text-right font-mono num">${i['GST Percent']}%</td>
+          <td class="py-2 px-3 text-center">${i['Has Batch No'] === 'Yes' ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">Yes</span>' : '<span class="text-slate-400">No</span>'}</td>
+          <td class="py-2 px-3 text-right font-mono num text-slate-600">${i['Valuation Rate'] ? fmtINR(i['Valuation Rate']) : '—'}</td>
+          <td class="py-2 px-3 font-mono text-[11px] text-slate-500">${i['Default Warehouse']}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('parties-cards').innerHTML = DATA.parties.map(p => `
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-900">${p['Party Name']}</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${p['Party Type'] === 'Supplier' ? 'bg-blue-100 text-blue-800' : 'bg-teal-100 text-teal-800'}">${p['Party Type']}</span>
+          </div>
+          <p class="text-slate-600 mt-1">${p['Address']}, ${p['State']}</p>
+          <p class="font-mono text-[11px] text-slate-500 mt-1">GSTIN: ${p['GSTIN']}${p['Price List'] ? ' · Price List: ' + p['Price List'] : ''}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('prices-body').innerHTML = DATA.prices.map(p => {
+        const b = DATA.boms[p['Item Code']];
+        const rate = Number(p['Selling Rate']);
+        const pct = ((rate - b.total_cost) / rate * 100).toFixed(1);
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3"><span class="font-mono font-semibold text-slate-900">${p['Item Code']}</span><div class="text-[11px] text-slate-500">${b.item_name}</div></td>
+            <td class="py-2.5 px-3 text-right font-mono num text-slate-600">${fmtINR(b.total_cost)}</td>
+            <td class="py-2.5 px-3 text-right font-mono num font-bold text-teal-700">${fmtINR(rate)}</td>
+            <td class="py-2.5 px-3 text-right font-mono num font-semibold text-emerald-700">${pct}%</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderEvidence() {
+      document.getElementById('evidence-grid').innerHTML = DATA.evidence.map((e, i) => `
+        <button onclick="openLightbox(${i})" class="card rounded-2xl overflow-hidden text-left group hover:border-slate-400 hover:shadow-md transition">
+          <div class="aspect-[16/10] bg-slate-100 overflow-hidden border-b border-slate-100">
+            <img src="${e.file}" alt="${e.title}" loading="lazy" class="w-full h-full object-cover object-top group-hover:scale-[1.02] transition duration-200" />
+          </div>
+          <div class="p-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-xs font-bold text-slate-900 truncate">${String(i + 1).padStart(2, '0')} · ${e.title}</h4>
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0">${e.badge}</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1 leading-snug">${e.caption}</p>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function openLightbox(i) {
+      lbIndex = i;
+      updateLightbox();
+      document.getElementById('lightbox').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+    function stepLightbox(dir) {
+      lbIndex = (lbIndex + dir + DATA.evidence.length) % DATA.evidence.length;
+      updateLightbox();
+    }
+    function updateLightbox() {
+      const e = DATA.evidence[lbIndex];
+      document.getElementById('lb-img').src = e.file;
+      document.getElementById('lb-img').alt = e.title;
+      document.getElementById('lb-title').textContent = `${lbIndex + 1}/${DATA.evidence.length} · ${e.title}`;
+      document.getElementById('lb-badge').textContent = e.badge;
+      document.getElementById('lb-caption').textContent = e.caption;
+    }
+    document.addEventListener('keydown', (ev) => {
+      if (document.getElementById('lightbox').classList.contains('hidden')) return;
+      if (ev.key === 'Escape') closeLightbox();
+      if (ev.key === 'ArrowRight') stepLightbox(1);
+      if (ev.key === 'ArrowLeft') stepLightbox(-1);
+    });
+
+    boot().catch(err => {
+      document.getElementById('loading').innerHTML = `<span class="text-rose-600 font-semibold">Failed to load snapshot:</span> ${err.message}`;
+    });
+  </script>
+</body>
+</html>
